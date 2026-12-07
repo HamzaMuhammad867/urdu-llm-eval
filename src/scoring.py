@@ -31,6 +31,9 @@ LATIN_SCRIPT_LANGS = {"en", "ur_roman"}
 def normalize(text: str) -> str:
     """Lower-case and fold script variants so answers can be compared as text."""
     text = unicodedata.normalize("NFKC", text or "")
+    # Drop accent marks such as the macron in "Rūsiya" so it matches "rusiya".
+    text = "".join(c for c in unicodedata.normalize("NFD", text) if unicodedata.category(c) != "Mn")
+    text = unicodedata.normalize("NFC", text)
     text = _ZERO_WIDTH.sub("", text)
     text = _DIACRITICS.sub("", text)
     text = text.translate(_DIGITS).translate(_LETTER_MAP).lower()

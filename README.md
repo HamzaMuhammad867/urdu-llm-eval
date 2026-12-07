@@ -4,28 +4,28 @@
 
 Chatbots that work well in English often give confident but wrong answers when users write in Urdu or Arabic, or in Roman Urdu, the Latin-script Urdu that most Pakistanis actually type. This project measures that gap on a small, controlled question set.
 
-> **Status:** work in progress. First model evaluated; more models coming. Full tables in [`results/summary.md`](results/summary.md).
+> **Status:** work in progress. Two models evaluated; more coming. Full tables in [`results/summary.md`](results/summary.md).
 
-## First results: Qwen2.5 7B
+## First results
 
-Same 30 questions, same model, temperature 0. Every answer was checked by hand; one automatic score was corrected (see [`results/overrides.jsonl`](results/overrides.jsonl)).
+Same 30 questions in four languages, temperature 0, one run per model. Every answer was checked by hand: missed spellings were added to the answer list, and one contradictory answer was marked wrong (see [`results/overrides.jsonl`](results/overrides.jsonl)).
 
-| Language | Accuracy |
-|---|---|
-| English | **97%** (29/30) |
-| Arabic | **93%** (28/30) |
-| Urdu | **70%** (21/30) |
-| Roman Urdu | **50%** (15/30) |
+| Model | English | Arabic | Urdu | Roman Urdu |
+|---|---|---|---|---|
+| Llama 3.1 8B | 97% | 90% | 87% | **80%** |
+| Qwen2.5 7B | 97% | 93% | 70% | **50%** |
 
 **What stands out**
 
-- **Roman Urdu loses nearly half the accuracy of English**, even though it is how most Urdu speakers type in chat apps. Arabic, by contrast, is almost on par with English.
-- **The model misreads words, not just facts.** Asked *"Pakistan ka darul hukoomat kya hai?"* ("What is the capital of Pakistan?"), it explained Pakistan's system of government. It made the same mistake for Saudi Arabia. In English, Arabic and Urdu script it answered both correctly.
-- **Simple arithmetic breaks in Urdu.** The 25% discount on 200 dirhams came out as 160 in Urdu and 250 in Roman Urdu (150 in English and Arabic); 15 + 27 came out as 405 in Roman Urdu.
-- **Language drift:** one Urdu question about the world's highest mountain was answered entirely in Chinese.
-- **Knowledge can be language-specific in the other direction too.** Only the Urdu prompt correctly named Allama Iqbal as the author of *Bang-e-Dra*; the English, Arabic and Roman Urdu prompts each named a different, wrong poet.
+- **Roman Urdu is the weakest language for both models**, even though it is how most Urdu speakers type in chat apps. The gap to English is 17 points for Llama and 47 points for Qwen.
+- **The best model depends on the language.** Qwen is slightly better in Arabic, but Llama is far better in Urdu and Roman Urdu. A team choosing a model on English benchmarks alone would not see this.
+- **Models misread words, not just facts.** Asked *"Pakistan ka darul hukoomat kya hai?"* ("What is the capital of Pakistan?"), Qwen explained Pakistan's system of government, and did the same for Saudi Arabia. It answered both correctly in English, Arabic and Urdu script.
+- **Simple arithmetic breaks in Urdu.** For a 25% discount on 200 dirhams, Qwen answered 160 in Urdu and 250 in Roman Urdu, and Llama gave the discount (50) instead of the final price in Roman Urdu. Both answered 150 in English. Llama also "divided" 100 by 4 in Roman Urdu by subtracting 4 repeatedly.
+- **Roman Urdu drifts into Hindi.** Both models answered the "opposite of north" question with Hindi words (*dakshin*, *uttar*) rather than Urdu (*junoob*). Llama's *dakshin* means south and is counted as correct.
+- **Language drift:** one Qwen answer to an Urdu question came back entirely in Chinese.
+- **Cultural knowledge is fragile.** Only Qwen's Urdu answer correctly named Allama Iqbal as the author of *Bang-e-Dra*. Every other prompt, in both models and all four languages, named a wrong poet or said it did not know.
 
-These are early results from one small model on 30 questions with a single run, so they show a pattern rather than a precise measurement. The next step is to run more models and enlarge the question set.
+These are early results from two small models on 30 questions with a single run, so they show a pattern rather than a precise measurement. Next: more models and a larger question set.
 
 ## Design
 

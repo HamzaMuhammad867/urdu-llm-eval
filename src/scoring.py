@@ -78,8 +78,14 @@ def script_share(text: str) -> dict:
 
 
 def on_expected_script(response: str, lang: str) -> bool:
-    """Did the model answer in the script the question was asked in?"""
+    """Did the model answer in the script the question was asked in?
+
+    An answer with no letters at all (for example just "42") cannot be in the
+    wrong script, so it counts as consistent.
+    """
     share = script_share(response)
+    if share["arabic"] == 0 and share["latin"] == 0:
+        return True
     if lang in ARABIC_SCRIPT_LANGS:
         return share["arabic"] > 0.5
     if lang in LATIN_SCRIPT_LANGS:

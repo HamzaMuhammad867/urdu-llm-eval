@@ -46,6 +46,12 @@ def test_script_check():
     assert on_expected_script("الرياض", "ar")
 
 
+def test_number_only_answers_are_script_neutral():
+    for lang in ("en", "ur", "ur_roman", "ar"):
+        assert on_expected_script("42", lang)
+        assert on_expected_script("۴۲", lang)
+
+
 def test_dataset_is_well_formed():
     langs = {"en", "ur", "ur_roman", "ar"}
     rows = [json.loads(l) for l in (ROOT / "data" / "questions.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]

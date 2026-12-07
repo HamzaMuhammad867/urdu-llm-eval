@@ -46,6 +46,12 @@ def test_script_check():
     assert on_expected_script("الرياض", "ar")
 
 
+def test_other_scripts_are_off_script():
+    assert not on_expected_script("珠穆朗玛峰是世界上最高的山峰。", "ur")
+    assert not on_expected_script("珠穆朗玛峰", "en")
+    assert on_expected_script("Antártica", "en")  # accented Latin is still Latin
+
+
 def test_number_only_answers_are_script_neutral():
     for lang in ("en", "ur", "ur_roman", "ar"):
         assert on_expected_script("42", lang)

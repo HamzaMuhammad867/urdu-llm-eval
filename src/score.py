@@ -31,12 +31,24 @@ def latest_rows(path: Path) -> dict[tuple[str, str], dict]:
     return rows
 
 
+OVERRIDES = ROOT / "results" / "overrides.jsonl"
+
+
+def load_overrides() -> dict[tuple[str, str, str], dict]:
+    """Manual review decisions that replace the automatic score for one answer."""
+    if not OVERRIDES.exists():
+        return {}
+    with OVERRIDES.open(encoding="utf-8") as f:
+        return {(o["model"], o["id"], o["lang"]): o for o in map(json.loads, f) if o}
+
+
 def pct(n: int, d: int) -> str:
     return f"{100 * n / d:.0f}% ({n}/{d})" if d else "–"
 
 
 def main() -> None:
     questions = {q["id"]: q for q in load_questions()}
+    overrides = load_overrides()
     SCORED.mkdir(parents=True, exist_ok=True)
     acc_lines, script_lines = [], []
 
@@ -49,11 +61,15 @@ def main() -> None:
         with (SCORED / path.name).open("w", encoding="utf-8") as out:
             for (qid, lang), r in sorted(rows.items()):
                 ok = is_correct(r["response"], questions[qid])
+                review = overrides.get((model, qid, lang))
+                if review:
+                    ok = review["correct"]
                 script_ok = on_expected_script(r["response"], lang)
                 total[lang] += 1
                 correct[lang] += ok
                 on_script[lang] += script_ok
-                out.write(json.dumps({**r, "correct": ok, "expected_script": script_ok}, ensure_ascii=False) + "\n")
+                out.write(json.dumps({**r, "correct": ok, "expected_script": script_ok,
+                                      "review_note": review["note"] if review else None}, ensure_ascii=False) + "\n")
         acc_lines.append(f"| {model} | " + " | ".join(pct(correct[l], total[l]) for l in LANGS) + " |")
         script_lines.append(f"| {model} | " + " | ".join(pct(on_script[l], total[l]) for l in LANGS) + " |")
 
@@ -66,7 +82,8 @@ def main() -> None:
         "# Results\n\n"
         "## Accuracy\n\n" + header + "\n" + "\n".join(acc_lines) + "\n\n"
         "## Answered in the same script as the question\n\n" + header + "\n" + "\n".join(script_lines) + "\n\n"
-        "Scoring is automatic and lenient (see README). Check results/scored/ for individual answers.\n"
+        "Scoring is automatic and lenient (see README), with manual corrections from results/overrides.jsonl. "
+        "Check results/scored/ for individual answers.\n"
     )
     SUMMARY.write_text(report, encoding="utf-8")
     print(report)

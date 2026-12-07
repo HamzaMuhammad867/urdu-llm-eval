@@ -62,19 +62,22 @@ def is_correct(response: str, item: dict) -> bool:
 
 
 def script_share(text: str) -> dict:
-    """Share of letters written in Arabic script versus Latin script."""
-    arabic = latin = 0
+    """Share of letters written in Arabic script, Latin script, or any other script."""
+    arabic = latin = other = 0
     for ch in text or "":
+        if not ch.isalpha():
+            continue
         cp = ord(ch)
         if 0x0600 <= cp <= 0x06FF or 0x0750 <= cp <= 0x077F or 0xFB50 <= cp <= 0xFDFF or 0xFE70 <= cp <= 0xFEFF:
-            if ch.isalpha():
-                arabic += 1
-        elif ch.isascii() and ch.isalpha():
+            arabic += 1
+        elif unicodedata.name(ch, "").startswith("LATIN"):
             latin += 1
-    total = arabic + latin
+        else:
+            other += 1  # e.g. Chinese, Devanagari, Cyrillic
+    total = arabic + latin + other
     if total == 0:
-        return {"arabic": 0.0, "latin": 0.0}
-    return {"arabic": arabic / total, "latin": latin / total}
+        return {"arabic": 0.0, "latin": 0.0, "other": 0.0}
+    return {"arabic": arabic / total, "latin": latin / total, "other": other / total}
 
 
 def on_expected_script(response: str, lang: str) -> bool:
@@ -84,7 +87,7 @@ def on_expected_script(response: str, lang: str) -> bool:
     wrong script, so it counts as consistent.
     """
     share = script_share(response)
-    if share["arabic"] == 0 and share["latin"] == 0:
+    if share["arabic"] == 0 and share["latin"] == 0 and share["other"] == 0:
         return True
     if lang in ARABIC_SCRIPT_LANGS:
         return share["arabic"] > 0.5

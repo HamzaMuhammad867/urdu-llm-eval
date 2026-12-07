@@ -21,6 +21,7 @@ def test_urdu_and_arabic_letter_forms_match():
 
 def test_diacritics_are_ignored():
     assert is_correct("المُشْتَرِي", JUPITER)
+    assert normalize("Rūsiya") == "rusiya"
 
 
 def test_eastern_digits_and_thousand_separators():

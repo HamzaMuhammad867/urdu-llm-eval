@@ -1,1 +1,2 @@
 {"model": "qwen2.5:7b", "id": "q09", "lang": "ar", "correct": false, "note": "Says the national language is Bengali, then mentions Urdu as official; contradictory, so marked wrong."}
+{"model": "gemma2:9b", "id": "q14", "lang": "ur_roman", "correct": false, "note": "Correct number (150), but the whole answer is in Hindi Devanagari script, which a Roman Urdu reader usually cannot read."}
